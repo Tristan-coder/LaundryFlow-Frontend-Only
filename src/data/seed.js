@@ -1,3 +1,4 @@
+import { legacyRule } from "../domain/pricing.js";
 import { STATUS, day, charge } from "../domain/readModels.js";
 export function seed(now = new Date()) {
   const steps = STATUS.slice(1, 4);
@@ -8,6 +9,7 @@ export function seed(now = new Date()) {
     ["Ironing", 1500, "item", ["Folding / Ironing"]],
     ["Bedding & Linens", 18000, "load", steps],
     ["Wash Only", 5500, "kg", ["Washing"]],
+    ["Comforter", 12000, "item", steps],
   ].map(([name, rate, unit, steps], i) => ({
     id: "svc-" + i,
     name,
@@ -17,6 +19,7 @@ export function seed(now = new Date()) {
     steps,
     available: true,
   }));
+  services[0].pricing = { ...legacyRule(services[0]), minimumWeight: 3 };
   const names = [
     "Maria Santos",
     "Juan Dela Cruz",

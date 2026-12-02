@@ -8,7 +8,7 @@ import {
   claimOrder,
   saveOrder,
 } from "../domain/orders.js";
-import { recordPayment } from "../domain/payments.js";
+import { isRepeatedPayment, recordPayment } from "../domain/payments.js";
 import {
   saveService,
   saveSettings,
@@ -45,6 +45,19 @@ export function transact(
     "This action requires the Admin demo role.",
   );
   if (type === "reset") return seed(now);
+  if (type === "pay" && isRepeatedPayment(previous.payments, data))
+    return previous;
+
+  if (type === "saveOrder" && !data.id && data.requestId != null) {
+    check(
+      typeof data.requestId === "string" &&
+        data.requestId.length > 0 &&
+        data.requestId.length <= 100,
+      "Invalid order request.",
+    );
+    if (previous.orders.some((row) => row.requestId === data.requestId))
+      return previous;
+  }
 
   // Update only the collection and row this command can change. Errors discard the draft.
   const state = { ...previous };
@@ -71,7 +84,7 @@ export function transact(
     return found;
   };
 
-  run({ state, data, now, timestamp, log, order });
+  run({ state, data, now, timestamp, log, order, role });
   if (events.length)
     state.activity = [...events.reverse(), ...previous.activity];
   if (payments && state.payments.length === previous.payments.length)

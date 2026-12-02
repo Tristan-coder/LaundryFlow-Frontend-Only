@@ -1,4 +1,4 @@
-# LaundryFlow 1.1.0
+# LaundryFlow 1.2.0
 
 A frontend-only laundry operations demo built with React and Vite. Includes a prebuilt static bundle and fictional records. No production sign-in, backend, database, SMS, email, or payment gateway.
 
@@ -30,6 +30,12 @@ Open the Local address Vite prints. Run `npm.cmd test` for business-rule and sto
 5. Use the top-right profile menu to switch between Admin and Staff. Staff can process orders and payments but cannot modify pricing, staff, or business settings; Staff reports show operational rather than finance totals.
 6. In Admin **Settings**, use **Reset demo data** to restore the seed records in this browser.
 
+## Try configurable pricing
+
+Go to **Services & pricing** in Admin view to set rates, weight rules and service fees. The live preview does not save changes. Staff uses **New Order → Add service line** to combine different bags or items. On a fresh demo, **1.8 kg Wash & Fold = ₱210** (3 kg minimum). For a mixed order, **4 kg Wash & Fold + 1 Comforter + 3 Ironing items = ₱445**.
+
+If you already used LaundryFlow, your original catalog stays unchanged. To try the numbers without resetting anything, see [docs/PRICING.md](docs/PRICING.md).
+
 ## Run the browser regression suite
 
 After `npm.cmd ci`, install the test browser once:
@@ -40,12 +46,12 @@ npm.cmd run build
 npm.cmd run preview -- --port 4175 --strictPort
 ```
 
-Leave the preview running. Open another PowerShell in the same folder and run `npm.cmd run test:browser`. The browser script writes demo screenshots and a sample receipt to `test-results/`, and accepts `TEST_URL` and `CHROMIUM_PATH` overrides.
+Leave the preview running. Open another PowerShell in the same folder and run `npm.cmd run test:browser` and `npm.cmd run test:pricing-browser`. The browser script writes demo screenshots and a sample receipt to `test-results/`, and accepts `TEST_URL` and `CHROMIUM_PATH` overrides.
 
 ## Architecture and upgrade notes
 
 See [docs/REFACTOR.md](docs/REFACTOR.md) for the audit, actual source layout, architecture, verification, and backend recommendations.
 
-This version uses the same LocalStorage key and record format as 1.0.0. To see existing demo records, use the **same browser profile and exact address** (including hostname and port). Close the old launcher before starting the new one. Do not reset demo data to upgrade.
+This version uses the same LocalStorage key and reads existing records from 1.0 and 1.1. To see existing demo records, use the **same browser profile and exact address** (including hostname and port). Close the old launcher before starting the new one. Do not reset demo data to upgrade.
 
 Records are not synced or backed up. The app has no production authentication. GCash only labels a mock payment. Do not enter real customer or payment information.

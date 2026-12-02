@@ -82,7 +82,12 @@ try {
   await page.getByLabel("Weight (kg)").fill("5");
   await check(page.locator("dl .total dd"), /400\.00/);
   await visit(page, "orders/LF-1076");
-  await check(page.getByText("₱350.00", { exact: true }));
+  await check(
+    page
+      .locator(".panel")
+      .filter({ has: page.getByRole("heading", { name: "Payment summary" }) })
+      .getByText("₱350.00", { exact: true }),
+  );
   await check(page.getByText("₱150.00", { exact: true }));
   for (const step of ["Drying", "Folding / Ironing", "Ready for Pickup"])
     await page.getByRole("button", { name: "Move to " + step }).click();

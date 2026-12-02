@@ -1,3 +1,4 @@
+import { validateRule } from "../../domain/pricing.js";
 import { METHODS, STATUS } from "../../domain/readModels.js";
 import { strictDate } from "../../domain/validation.js";
 
@@ -19,6 +20,58 @@ const records = (value, valid) =>
     (row) => object(row) && typeof row.id === "string" && valid(row),
   ) &&
   new Set(value.map(({ id }) => id)).size === value.length;
+
+function pricingRule(value, legacy = false) {
+  if (!object(value)) return false;
+  try {
+    validateRule(
+      legacy && value.model !== "kg" ? { ...value, minimumCharge: 0 } : value,
+    );
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const validLines = (lines) =>
+  records(
+    lines,
+    (line) =>
+      strings(line, ["serviceId", "serviceName", "unit"]) &&
+      stages(line) &&
+      bool(line, "legacy") &&
+      pricingRule(line.pricing, line.legacy) &&
+      [line.actual, line.billable].every(
+        (value) => Number.isFinite(value) && value > 0,
+      ) &&
+      integers(line, ["base", "surcharge", "total"]) &&
+      (line.bracketLimit === null ||
+        (Number.isFinite(line.bracketLimit) && line.bracketLimit > 0)),
+  ) &&
+  lines.length > 0 &&
+  lines.length <= 20;
+
+const validDiscount = (quote) =>
+  ["fixed", "percent"].includes(quote.discountMode) &&
+  integers(quote, ["discountValue"]) &&
+  (quote.discountMode !== "percent" || quote.discountValue <= 10000);
+
+const validQuote = (quote) =>
+  object(quote) &&
+  validLines(quote.lines) &&
+  integers(quote, ["total", "fee", "discount"]) &&
+  validDiscount(quote);
+
+const validAdjustments = (value) =>
+  Array.isArray(value) &&
+  value.every(
+    (entry) =>
+      object(entry) &&
+      strings(entry, ["reason"]) &&
+      timestamp(entry.at) &&
+      validQuote(entry.before) &&
+      validQuote(entry.after),
+  );
 
 export function isDemoSnapshot(value) {
   if (!object(value) || value.schema !== 1 || !integers(value, ["counter"]))
@@ -55,7 +108,9 @@ export function isDemoSnapshot(value) {
         strictDate(row.received) &&
         strictDate(row.pickup) &&
         timestamp(row.createdAt) &&
-        (row.claimedAt === null || strictDate(row.claimedAt)),
+        (row.claimedAt === null || strictDate(row.claimedAt)) &&
+        (row.lines === undefined || validQuote(row)) &&
+        (row.adjustments === undefined || validAdjustments(row.adjustments)),
     ) &&
     records(
       value.customers,
@@ -70,7 +125,8 @@ export function isDemoSnapshot(value) {
         strings(row, ["name", "unit"]) &&
         integers(row, ["rate", "min"]) &&
         stages(row) &&
-        bool(row, "available"),
+        bool(row, "available") &&
+        (row.pricing === undefined || pricingRule(row.pricing)),
     ) &&
     records(
       value.payments,
@@ -79,7 +135,8 @@ export function isDemoSnapshot(value) {
         integers(row, ["amount"]) &&
         METHODS.includes(row.method) &&
         strictDate(row.day) &&
-        timestamp(row.at),
+        timestamp(row.at) &&
+        (row.requestId === undefined || typeof row.requestId === "string"),
     ) &&
     records(
       value.staff,

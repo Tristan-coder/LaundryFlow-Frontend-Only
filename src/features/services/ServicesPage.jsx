@@ -1,3 +1,5 @@
+import { ServiceEditor } from "../pricing/components/ServiceEditor.jsx";
+import { serviceRule } from "../../domain/pricing.js";
 import { useState } from "react";
 import { Pencil, Plus, Shirt } from "lucide-react";
 import {
@@ -5,18 +7,15 @@ import {
   useMoney,
   useRole,
 } from "../../app/providers/LaundryProvider.jsx";
-import { search, STATUS } from "../../domain/readModels.js";
+import { search } from "../../domain/readModels.js";
 import {
   Badge,
   Button,
-  Field,
-  Modal,
   Page,
   Panel,
   SearchBox,
   Table,
 } from "../../components/ui/index.js";
-import { ActionForm } from "../../components/shared/ActionForm.jsx";
 export default function Services() {
   const state = useLaundryState(),
     role = useRole(),
@@ -59,13 +58,26 @@ export default function Services() {
             },
             {
               label: "Rate",
-              render: (s) => (
-                <strong>
-                  {money(s.rate)} / {s.unit}
-                </strong>
-              ),
+              render: (service) => {
+                const pricing = serviceRule(service);
+                if (pricing.model === "bracket")
+                  return pricing.brackets.length + " weight brackets";
+                return (
+                  <strong>
+                    {money(pricing.rate)} / {service.unit}
+                  </strong>
+                );
+              },
             },
-            { label: "Minimum", render: (s) => money(s.min) },
+            {
+              label: "Minimum",
+              render: (service) => {
+                const pricing = serviceRule(service);
+                return pricing.minimumWeight
+                  ? pricing.minimumWeight + " kg"
+                  : money(pricing.minimumCharge);
+              },
+            },
             {
               label: "Processing steps",
               render: (s) =>
@@ -96,83 +108,11 @@ export default function Services() {
         />
       </Panel>
       {m && role === "Admin" && (
-        <Modal
-          title={svc ? "Edit service" : "New service"}
+        <ServiceEditor
+          service={svc}
+          expressFee={state.settings.express}
           onClose={() => setM(null)}
-        >
-          <p className="muted">Saved rates apply to new orders only.</p>
-          <ActionForm
-            type="saveService"
-            readForm={(form) => ({
-              ...Object.fromEntries(form),
-              steps: form.getAll("steps"),
-            })}
-            id={svc?.id}
-            success="Service saved"
-            onClose={() => setM(null)}
-          >
-            <Field label="Service name">
-              <input
-                required
-                name="name"
-                maxLength="75"
-                defaultValue={svc?.name}
-              />
-            </Field>
-            <div className="field-grid">
-              <Field label="Rate (₱)">
-                <input
-                  required
-                  type="number"
-                  min="0"
-                  step=".01"
-                  name="rate"
-                  defaultValue={svc ? svc.rate / 100 : 0}
-                />
-              </Field>
-              <Field label="Minimum charge (₱)">
-                <input
-                  required
-                  type="number"
-                  min="0"
-                  step=".01"
-                  name="min"
-                  defaultValue={svc ? svc.min / 100 : 0}
-                />
-              </Field>
-            </div>
-            <Field label="Pricing unit">
-              <select name="unit" defaultValue={svc?.unit || "kg"}>
-                <option value="kg">Per kilogram</option>
-                <option value="item">Per item</option>
-                <option value="load">Per load</option>
-                <option value="order">Per order</option>
-              </select>
-            </Field>
-            <fieldset>
-              <legend>Processing stages</legend>
-              {STATUS.slice(1, 4).map((s) => (
-                <label className="check" key={s}>
-                  <input
-                    type="checkbox"
-                    name="steps"
-                    value={s}
-                    defaultChecked={!svc || svc.steps.includes(s)}
-                  />
-                  {s}
-                </label>
-              ))}
-            </fieldset>
-            <label className="check">
-              <input
-                type="checkbox"
-                name="available"
-                defaultChecked={svc?.available ?? true}
-              />{" "}
-              Available for new orders
-            </label>
-          </ActionForm>
-        </Modal>
+        />
       )}
     </Page>
   );

@@ -1,3 +1,4 @@
+import { pricingUnit, ruleFromForm } from "./pricing.js";
 import { cents, lookup, STATUS } from "./readModels.js";
 import {
   boundedMoney,
@@ -10,18 +11,19 @@ import {
 export function saveService({ state: s, data, log }) {
   const svc = lookup(s.services, data.id);
   check(!data.id || svc, "Service not found.");
-  const rate = cents(data.rate),
-    min = cents(data.min);
+  const pricing = data.pricing ? ruleFromForm(data.pricing) : null;
+  const rate = pricing?.rate ?? cents(data.rate),
+    min = pricing?.minimumCharge ?? cents(data.min);
   check(
     data.name?.trim().length >= 2 &&
-      moneyInput(data.rate) &&
-      moneyInput(data.min) &&
+      (pricing || (moneyInput(data.rate) && moneyInput(data.min))) &&
       boundedMoney(rate) &&
       boundedMoney(min),
     "Enter a name and valid prices.",
   );
+  const unit = pricing ? pricingUnit(pricing) : data.unit;
   check(
-    ["kg", "item", "load", "order"].includes(data.unit),
+    ["kg", "item", "load", "order"].includes(unit),
     "Select a pricing unit.",
   );
   const steps = STATUS.slice(1, 4).filter((st) => data.steps?.includes(st));
@@ -30,12 +32,15 @@ export function saveService({ state: s, data, log }) {
     name: data.name.trim(),
     rate,
     min,
-    unit: data.unit,
+    unit,
+    ...(pricing ? { pricing } : {}),
     available: !!data.available,
     steps,
   };
-  if (svc) Object.assign(svc, row);
-  else s.services.push(row);
+  if (svc) {
+    if (!pricing) delete svc.pricing;
+    Object.assign(svc, row);
+  } else s.services.push(row);
   log("Service settings updated", row.name);
 }
 

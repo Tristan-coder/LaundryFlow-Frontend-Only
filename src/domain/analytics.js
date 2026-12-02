@@ -65,11 +65,17 @@ export function reportMetrics(allOrders, payments, period, now = new Date()) {
   );
   const outstanding = (order) =>
     Math.max(0, order.total - (paidByOrder.get(order.id) ?? 0));
-  const counts = countBy(
-    orders,
-    (order) => order.serviceName,
-    (order) => (order.status === "Cancelled" ? 0 : 1),
-  );
+  const counts = new Map();
+  for (const order of orders) {
+    const names = new Set(
+      order.lines?.map((line) => line.serviceName) ?? [order.serviceName],
+    );
+    for (const name of names)
+      counts.set(
+        name,
+        (counts.get(name) ?? 0) + (order.status === "Cancelled" ? 0 : 1),
+      );
+  }
   const popular = [...counts]
     .map(([name, count], id) => ({ id, name, count }))
     .sort((a, b) => b.count - a.count);

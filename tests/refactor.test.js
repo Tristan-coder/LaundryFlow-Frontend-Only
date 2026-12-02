@@ -155,7 +155,14 @@ test("validation rejects missing records, blank prices, negative sub-cent prices
     /active customer/,
   );
   assert.throws(
-    () => run(state, "saveOrder", { customerId: "c-0", serviceId: "missing" }),
+    () =>
+      run(state, "saveOrder", {
+        customerId: "c-0",
+        serviceId: "missing",
+        received: "2026-12-03",
+        pickup: "2026-12-04",
+        priority: "Normal",
+      }),
     /available service/,
   );
   assert.throws(() => run(state, "constructor", {}), /Unsupported action/);

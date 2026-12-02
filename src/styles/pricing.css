@@ -1,0 +1,59 @@
+.order-line-editor,
+.order-line,
+.pricing-preview,
+.pricing-brackets {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.order-line,
+.pricing-preview {
+  min-width: 0;
+  background: #f8fafc;
+}
+.order-line {
+  padding-block: 10px;
+}
+.order-line > .btn {
+  margin-top: 8px;
+}
+.order-line-editor > .btn,
+.pricing-brackets > .btn {
+  justify-self: start;
+}
+.order-line select {
+  min-width: 0;
+  width: 100%;
+}
+.quote-lines,
+.quote-history {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 12px;
+}
+.quote-lines > li,
+.quote-history > li {
+  padding: 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.quote-lines li > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.quote-lines li strong {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.quote-lines li b {
+  white-space: nowrap;
+}
+.quote-lines li small,
+.quote-history li small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+}

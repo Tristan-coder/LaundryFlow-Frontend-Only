@@ -1,10 +1,9 @@
-import { useOrderEditor } from "./hooks/useOrderEditor.js";
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { Check, Plus } from "lucide-react";
 import {
   useLaundryState,
-  useMoney,
+  useRole,
 } from "../../app/providers/LaundryProvider.jsx";
 import { active, lookup, METHODS } from "../../domain/readModels.js";
 import {
@@ -14,14 +13,16 @@ import {
   Page,
   Panel,
 } from "../../components/ui/index.js";
-
 import { CustomerModal } from "../customers/components/CustomerModal.jsx";
+import { QuoteBreakdown } from "../pricing/components/QuoteBreakdown.jsx";
+import { OrderLineFields } from "./components/OrderLineFields.jsx";
+import { useOrderEditor } from "./hooks/useOrderEditor.js";
 
 export default function OrderForm() {
-  const { id } = useParams(),
-    state = useLaundryState(),
-    o = lookup(state.orders, id);
-  if (id && (!o || !active(o)))
+  const { id } = useParams();
+  const state = useLaundryState();
+  const order = lookup(state.orders, id);
+  if (id && (!order || !active(order)))
     return (
       <Page
         title="Order cannot be edited"
@@ -29,31 +30,34 @@ export default function OrderForm() {
         back="/orders"
       />
     );
-  return <OrderEditor key={id || "new"} order={o} />;
+  return <OrderEditor key={id || "new"} order={order} />;
 }
+
 function OrderEditor({ order }) {
-  const money = useMoney();
+  const editor = useOrderEditor(order);
+  const canDiscount = useRole() === "Admin";
   const {
     fields,
     fieldProps,
     setField,
-    price,
-    priceSource,
+    quote,
+    quoteError,
     id,
     error,
     submitOrder,
     customers,
-    services,
-  } = useOrderEditor(order);
-  const [customer, setCustomer] = useState(false);
+    canAdjust,
+    adjustmentNeeded,
+  } = editor;
+  const [customerModal, setCustomerModal] = useState(false);
   return (
     <Page
       label="ORDER WORKFLOW"
       title={order ? "Edit order" : "Create new order"}
       subtitle={
         order
-          ? "Update details without losing payment or status history."
-          : "Register a drop-off and calculate the service charge instantly."
+          ? "Keep the confirmed quote or record an authorized adjustment."
+          : "Weigh each bag or count special items. LaundryFlow applies the saved rates."
       }
       back={order ? "/orders/" + order.id : "/orders"}
     >
@@ -72,62 +76,11 @@ function OrderEditor({ order }) {
                   ))}
                 </select>
               </Field>
-              <Button icon={Plus} onClick={() => setCustomer(true)}>
+              <Button icon={Plus} onClick={() => setCustomerModal(true)}>
                 Add customer
               </Button>
             </div>
-            <Field
-              label="Service"
-              hint={
-                order && order.status !== "Received"
-                  ? "Service is locked after processing begins."
-                  : undefined
-              }
-            >
-              <select
-                required
-                {...fieldProps("serviceId")}
-                disabled={order && order.status !== "Received"}
-              >
-                <option value="">Select a service</option>
-                {services.map((service) => (
-                  <option key={service.id} value={service.id}>
-                    {service.name} ·{" "}
-                    {money(
-                      service.id === order?.serviceId
-                        ? order.rate
-                        : service.rate,
-                    )}
-                    /{service.unit}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <div className="field-grid">
-              <Field
-                label={
-                  priceSource?.unit === "kg"
-                    ? "Weight (kg)"
-                    : "Quantity (" + (priceSource?.unit || "units") + ")"
-                }
-              >
-                <input
-                  required
-                  type="number"
-                  min={priceSource?.unit === "kg" ? ".01" : "1"}
-                  max="10000"
-                  step={priceSource?.unit === "kg" ? ".01" : "1"}
-                  placeholder="0"
-                  {...fieldProps("quantity")}
-                />
-              </Field>
-              <Field label="Priority">
-                <select {...fieldProps("priority")}>
-                  <option>Normal</option>
-                  <option>Express</option>
-                </select>
-              </Field>
-            </div>
+            <OrderLineFields order={order} editor={editor} />
             <div className="field-grid">
               <Field label="Received date">
                 <input required type="date" {...fieldProps("received")} />
@@ -141,56 +94,88 @@ function OrderEditor({ order }) {
                 />
               </Field>
             </div>
+            <Field label="Priority">
+              <select
+                aria-label="Priority"
+                {...fieldProps("priority")}
+                disabled={!canAdjust}
+              >
+                <option>Normal</option>
+                <option>Express</option>
+              </select>
+            </Field>
             <Field label="Special instructions (optional)">
-              <textarea
-                rows="3"
-                placeholder="e.g. Wash whites separately"
-                maxLength="500"
-                {...fieldProps("notes")}
-              />
+              <textarea rows="3" maxLength="500" {...fieldProps("notes")} />
             </Field>
           </div>
         </Panel>
         <Panel
           title="Price breakdown"
-          subtitle="Calculated from the selected service."
+          subtitle={
+            order
+              ? "Existing service lines use their saved pricing rules."
+              : "Staff enter quantities; saved rules set the prices."
+          }
           className="summary"
         >
           <div className="fields padded">
-            <Field label="Discount (₱)">
-              <input
-                type="number"
-                min="0"
-                max={(price.base + price.fee) / 100}
-                step=".01"
-                {...fieldProps("discount")}
-              />
-            </Field>
-            <dl className="breakdown">
-              <div>
-                <dt>Service subtotal</dt>
-                <dd>{money(price.base)}</dd>
+            {canDiscount && (
+              <div className="field-grid">
+                <Field label="Discount type">
+                  <select {...fieldProps("discountMode")} disabled={!canAdjust}>
+                    <option value="fixed">Fixed amount (₱)</option>
+                    <option value="percent">Percentage (%)</option>
+                  </select>
+                </Field>
+                <Field
+                  label={
+                    fields.discountMode === "percent"
+                      ? "Discount (%)"
+                      : "Discount (₱)"
+                  }
+                >
+                  <input
+                    type="number"
+                    min="0"
+                    max={fields.discountMode === "percent" ? 100 : undefined}
+                    step=".01"
+                    {...fieldProps("discount")}
+                    disabled={!canAdjust}
+                  />
+                </Field>
               </div>
-              <div>
-                <dt>Express fee</dt>
-                <dd>{money(price.fee)}</dd>
-              </div>
-              <div>
-                <dt>Discount</dt>
-                <dd>−{money(price.discount)}</dd>
-              </div>
-              <div className="total">
-                <dt>Total amount</dt>
-                <dd>{money(price.total)}</dd>
-              </div>
-            </dl>
+            )}
+            {quote ? (
+              <QuoteBreakdown quote={quote} />
+            ) : (
+              <p className="muted">{quoteError}</p>
+            )}
+            {order && !canAdjust && (
+              <p className="muted">
+                Ask an Admin to adjust quoted prices, quantities, or services.
+              </p>
+            )}
+            {adjustmentNeeded && canAdjust && (
+              <Field
+                label="Reason for adjustment"
+                hint="The original quote, new quote, and reason are recorded."
+              >
+                <textarea
+                  required
+                  minLength="3"
+                  maxLength="250"
+                  rows="2"
+                  {...fieldProps("adjustmentReason")}
+                />
+              </Field>
+            )}
             {!order && (
               <>
                 <Field label="Initial payment (optional)">
                   <input
                     type="number"
                     min="0"
-                    max={price.total / 100}
+                    max={quote?.total == null ? undefined : quote.total / 100}
                     step=".01"
                     placeholder="0.00"
                     {...fieldProps("initialPayment")}
@@ -199,8 +184,8 @@ function OrderEditor({ order }) {
                 {Number(fields.initialPayment) > 0 && (
                   <Field label="Payment method">
                     <select {...fieldProps("method")}>
-                      {METHODS.map((m) => (
-                        <option key={m}>{m}</option>
+                      {METHODS.map((method) => (
+                        <option key={method}>{method}</option>
                       ))}
                     </select>
                   </Field>
@@ -214,9 +199,9 @@ function OrderEditor({ order }) {
           </div>
         </Panel>
       </form>
-      {customer && (
+      {customerModal && (
         <CustomerModal
-          onClose={() => setCustomer(false)}
+          onClose={() => setCustomerModal(false)}
           onSaved={(id) => setField("customerId", id)}
         />
       )}

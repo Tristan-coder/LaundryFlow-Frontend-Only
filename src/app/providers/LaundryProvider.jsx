@@ -55,6 +55,7 @@ export function LaundryProvider({ children }) {
   const dispatch = useCallback(
     (type, data, message = "Saved successfully") => {
       const state = transact(current.current, { type, data }, role);
+      if (state === current.current) return state;
       // Keep consecutive edits in one event based on the latest committed state.
       current.current = state;
       const saved = repository.save(state);

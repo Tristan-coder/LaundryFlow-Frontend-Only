@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { newId } from "../../../domain/validation.js";
 import { useCommand } from "../../../hooks/useCommand.js";
 import { Wallet } from "lucide-react";
 import {
@@ -17,6 +19,7 @@ export function PaymentModal({ order, onClose }) {
   const money = useMoney();
   const { commit, error } = useCommand();
   const bal = balance(state, order);
+  const [requestId] = useState(() => newId("payment"));
   return (
     <Modal title={"Record payment · " + order.id} onClose={onClose}>
       <p className="muted">
@@ -27,7 +30,13 @@ export function PaymentModal({ order, onClose }) {
         onSubmit={(e) => {
           e.preventDefault();
           const fields = Object.fromEntries(new FormData(e.currentTarget));
-          if (commit("pay", { ...fields, id: order.id }, "Payment recorded"))
+          if (
+            commit(
+              "pay",
+              { ...fields, id: order.id, requestId },
+              "Payment recorded",
+            )
+          )
             onClose();
         }}
       >

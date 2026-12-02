@@ -30,7 +30,7 @@ test("demo volumes and Manila day", () => {
     ["customers", "orders", "services", "staff", "payments", "activity"].map(
       (k) => s[k].length,
     ),
-    [30, 75, 6, 4, 50, 100],
+    [30, 75, 7, 4, 50, 100],
   );
   assert.equal(day(0, new Date("2026-12-02T17:00:00Z")), "2026-12-03");
 });
@@ -101,7 +101,12 @@ test("history survives customer archival and pricing changes", () => {
     /Admin/,
   );
   s = action(s, "saveService", { ...original, rate: 80, min: 0 });
-  s = action(s, "saveOrder", { ...newOrder, id, quantity: 6 });
+  s = action(s, "saveOrder", {
+    ...newOrder,
+    id,
+    quantity: 6,
+    adjustmentReason: "Reweighed bag",
+  });
   assert.equal(s.orders[0].total, 42000);
   s = action(s, "archiveCustomer", { id: "c-0" });
   assert.equal(s.orders[0].customerId, "c-0");

@@ -1,3 +1,5 @@
+import { QuoteBreakdown } from "../pricing/components/QuoteBreakdown.jsx";
+import { snapshotQuote } from "../../domain/orderPricing.js";
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import {
@@ -110,7 +112,11 @@ export default function OrderDetails() {
                     icon={ArrowRight}
                     onClick={() => {
                       try {
-                        dispatch("advance", { id }, "Moved to " + next);
+                        dispatch(
+                          "advance",
+                          { id, expectedStatus: o.status },
+                          "Moved to " + next,
+                        );
                       } catch (e) {
                         setError(e.message);
                       }
@@ -151,9 +157,11 @@ export default function OrderDetails() {
                 <dd>{o.serviceName}</dd>
               </div>
               <div>
-                <dt>Quantity</dt>
+                <dt>{o.lines?.length > 1 ? "Service lines" : "Quantity"}</dt>
                 <dd>
-                  {o.quantity} {o.unit}
+                  {o.lines?.length > 1
+                    ? o.lines.length
+                    : o.quantity + " " + o.unit}
                 </dd>
               </div>
               <div>
@@ -205,6 +213,26 @@ export default function OrderDetails() {
               </dl>
             </div>
           </Panel>
+          <Panel title="Confirmed price breakdown">
+            <div className="padded">
+              <QuoteBreakdown quote={snapshotQuote(o)} details />
+            </div>
+          </Panel>
+          {o.adjustments?.length > 0 && (
+            <Panel title="Quote history">
+              <ul className="quote-history padded">
+                {o.adjustments.map((adjustment, index) => (
+                  <li key={adjustment.at + index}>
+                    <strong>
+                      {money(adjustment.before.total)} →{" "}
+                      {money(adjustment.after.total)}
+                    </strong>
+                    <small>{adjustment.reason}</small>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          )}
           <Panel title="Receipts" subtitle="Recorded demo payments">
             <div className="padded receipts">
               {payments.length ? (

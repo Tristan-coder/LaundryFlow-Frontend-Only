@@ -1,3 +1,4 @@
+import { matchesOrder } from "../../domain/orders.js";
 import { useState } from "react";
 import { ClipboardList, Users } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -12,12 +13,7 @@ export function WorkspaceSearch({ open, onClose }) {
   const orders = q.trim()
     ? state.orders
         .filter((o) =>
-          search(
-            q,
-            o.id,
-            o.serviceName,
-            lookup(state.customers, o.customerId)?.name,
-          ),
+          matchesOrder(q, o, lookup(state.customers, o.customerId)),
         )
         .slice(0, 5)
     : [];
@@ -61,7 +57,7 @@ export function WorkspaceSearch({ open, onClose }) {
           )
         ) : (
           <p className="muted">
-            Find an order or customer by name, ID, or service.
+            Find an order or customer by name, phone, ID, or service.
           </p>
         )}
       </div>
