@@ -35,10 +35,7 @@
   width: 37px;
   height: 37px;
   border-radius: 11px;
-  display: grid;
-  place-items: center;
-  background: #2563eb;
-  color: #fff;
+  display: block;
   box-shadow: 0 4px 17px #1d4ed858;
   flex: none;
 }

@@ -1,57 +1,85 @@
-# LaundryFlow 1.2.0
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/brand/laundryflow-logo-dark.svg">
+    <img src="public/brand/laundryflow-logo.svg" alt="LaundryFlow" width="340">
+  </picture>
+</p>
 
-A frontend-only laundry operations demo built with React and Vite. Includes a prebuilt static bundle and fictional records. No production sign-in, backend, database, SMS, email, or payment gateway.
+<h1 align="center">LaundryFlow</h1>
+<p align="center">Laundry shop operations, from drop-off to pickup.</p>
 
-## Open on Windows
+LaundryFlow is a **frontend-only demo** for a neighborhood laundry shop. It helps counter staff quote mixed orders, record deposits, track processing, and manage pickup. Admins configure the rates; staff enter what the customer brings. Prices are shown in Philippine pesos (PHP).
 
-1. Extract the whole ZIP and install Node.js 24 if it is not already installed.
-2. Double-click **Start LaundryFlow.cmd** and leave the window open.
-3. Open **http://127.0.0.1:4173** in your browser.
+[Quick start](#quick-start) · [Demo workflow](#try-the-demo) · [Development](#development) · [Project layout](#project-layout)
 
-No npm install is needed to run the included build. The launcher only serves static files on your computer. Avoid opening dist/index.html directly; browser modules need HTTP.
+## What it does
 
-## Edit in VS Code
+| Area | Features |
+| --- | --- |
+| Services & pricing | Admin-managed per-kilogram, bracket, per-item, per-load and flat pricing, with a live preview, minimums, rounding, and service and express fees. |
+| Orders | Mix multiple services in one order. See measured vs. billable weight and an itemized quote. Confirmed quotes keep their rates; Admin corrections record a reason. |
+| Payments and pickup | Record demo deposits and settlements, print receipts, and move orders through configured stages to pickup. |
+| Shop operations | Search customers or orders, view reports and activity, export reports to CSV, and switch between Admin and Staff demo views. |
 
-Open the extracted folder and run:
+## Quick start
+
+**Windows, using the release ZIP**
+
+1. Install **Node.js 24** if it isn't already installed.
+2. Extract the full ZIP. If an older LaundryFlow preview is open, close it first.
+3. Double-click **`Start LaundryFlow.cmd`** and keep its window open.
+4. Open **[http://127.0.0.1:4173](http://127.0.0.1:4173)** in your browser.
+
+The release ZIP includes a prebuilt `dist/` folder, so this path does not require `npm install`. Use the development steps below for a source checkout without `dist/`. Do not open `dist/index.html` directly.
+
+## Try the demo
+
+With a fresh demo catalog:
+
+1. In **New Order**, select Maria Santos and **Wash & Fold**. Enter **1.8 kg**. With the 3 kg minimum, the quote shows **1.8 kg measured**, **3 kg billable**, and **₱210** due.
+2. Change the weight to **4 kg**, then use **Add service line** to add **1 Comforter** and **3 Ironing items**. The quote is **₱445**. Enter a **₱200** deposit; the order should show **₱245 outstanding**.
+3. Record the remaining payment, advance the order through processing, and mark it claimed in **Pickup Management**.
+4. Switch to **Staff view** from the profile menu to check which actions are available to counter staff. Switch to **Admin view** to edit service rates under **Services & Pricing**.
+
+If you already have saved records, keep the **same browser profile and exact URL**, including the hostname and port. Existing rates are not overwritten on upgrade. See the [pricing guide](docs/PRICING.md) to set up the sample catalog without resetting anything.
+
+## Development
+
+Install Node.js 24, open a terminal at the project root, and run:
 
 ```powershell
 npm.cmd ci
 npm.cmd run dev
 ```
 
-Open the Local address Vite prints. Run `npm.cmd test` for business-rule and storage tests, `npm.cmd run lint` for code checks, and `npm.cmd run build` to rebuild. The `dist/` directory can be served by a static web host without an API or rewrite rules; routing is hash-based.
-
-## Try the workflow
-
-1. Choose **New Order**. Select Maria Santos and **Wash & Fold**. Enter **5 kg** for a **₱350.00** total.
-2. Optionally record **₱200.00** in cash. The new order should show **Partial**, with **₱150.00** outstanding.
-3. Record the rest, view the receipt, and advance the order through processing to **Ready for Pickup**.
-4. Open **Pickup Management** and mark it claimed. Unpaid balances require a second confirmation.
-5. Use the top-right profile menu to switch between Admin and Staff. Staff can process orders and payments but cannot modify pricing, staff, or business settings; Staff reports show operational rather than finance totals.
-6. In Admin **Settings**, use **Reset demo data** to restore the seed records in this browser.
-
-## Try configurable pricing
-
-Go to **Services & pricing** in Admin view to set rates, weight rules and service fees. The live preview does not save changes. Staff uses **New Order → Add service line** to combine different bags or items. On a fresh demo, **1.8 kg Wash & Fold = ₱210** (3 kg minimum). For a mixed order, **4 kg Wash & Fold + 1 Comforter + 3 Ironing items = ₱445**.
-
-If you already used LaundryFlow, your original catalog stays unchanged. To try the numbers without resetting anything, see [docs/PRICING.md](docs/PRICING.md).
-
-## Run the browser regression suite
-
-After `npm.cmd ci`, install the test browser once:
+Open the local address printed by Vite. On macOS or Linux, use `npm` and `npx` instead of `npm.cmd` and `npx.cmd`.
 
 ```powershell
-npx.cmd playwright install chromium
-npm.cmd run build
-npm.cmd run preview -- --port 4175 --strictPort
+npm.cmd run lint     # ESLint
+npm.cmd test         # Business rules, pricing, and storage
+npm.cmd run build    # Static production output in dist/
 ```
 
-Leave the preview running. Open another PowerShell in the same folder and run `npm.cmd run test:browser` and `npm.cmd run test:pricing-browser`. The browser script writes demo screenshots and a sample receipt to `test-results/`, and accepts `TEST_URL` and `CHROMIUM_PATH` overrides.
+For browser checks, install Chromium once with `npx.cmd playwright install chromium`. After building, run `npm.cmd run preview -- --port 4175 --strictPort`. While the preview is running, use a second terminal for `npm.cmd run test:browser` and `npm.cmd run test:pricing-browser`.
 
-## Architecture and upgrade notes
+To host it, serve the contents of `dist/` on a static host. Hash-based routing does not need server-side route rewrites. There is no app API to deploy.
 
-See [docs/REFACTOR.md](docs/REFACTOR.md) for the audit, actual source layout, architecture, verification, and backend recommendations.
+## Project layout
 
-This version uses the same LocalStorage key and reads existing records from 1.0 and 1.1. To see existing demo records, use the **same browser profile and exact address** (including hostname and port). Close the old launcher before starting the new one. Do not reset demo data to upgrade.
+Built with **React**, **Vite**, **Tailwind CSS**, **React Router**, and browser **LocalStorage**.
 
-Records are not synced or backed up. The app has no production authentication. GCash only labels a mock payment. Do not enter real customer or payment information.
+| Path | Responsibility |
+| --- | --- |
+| `src/app/` | Routes, state providers, and application commands |
+| `src/features/` | Dashboard, orders, pricing, customers, payments, pickup, and other screens |
+| `src/domain/` | Pricing, validation, order transitions, balances, and reporting |
+| `src/services/storage/` | Versioned demo records and LocalStorage access |
+| `src/components/` | Shared controls, charts, dialogs, and navigation |
+| `public/brand/` | Logo, wordmarks, and app icon in SVG and PNG |
+| `tests/` | Node tests and Chromium regression suites |
+
+See the [pricing guide](docs/PRICING.md), [architecture notes](docs/REFACTOR.md), and [logo usage guide](docs/BRAND.md).
+
+## Demo data and limits
+
+Data is saved in the current browser, not synced across devices. The Admin and Staff views are demonstrations, not authenticated accounts. Recorded payments are labels and amounts only; the app does not charge cards or connect to GCash. Use sample data, not real customer or payment information. **Settings → Reset demo data** replaces the records saved at that browser address.

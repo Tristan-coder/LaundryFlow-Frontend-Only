@@ -20,7 +20,6 @@ import {
   Wallet,
   WifiOff,
   X,
-  WashingMachine,
 } from "lucide-react";
 import {
   NavLink,
@@ -134,9 +133,13 @@ export function Layout() {
       <aside className="sidebar" aria-label="Sidebar">
         <div className="brand">
           <Link to="/" aria-label="LaundryFlow dashboard">
-            <span className="brand-icon">
-              <WashingMachine size={23} />
-            </span>
+            <img
+              className="brand-icon"
+              src={import.meta.env.BASE_URL + "brand/laundryflow-mark.svg"}
+              alt=""
+              width="37"
+              height="37"
+            />
             <div>
               <strong>LaundryFlow</strong>
               <small>OPERATIONS SUITE</small>
