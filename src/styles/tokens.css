@@ -1,0 +1,15 @@
+:root {
+  font-family: "Inter Variable", Inter, system-ui, sans-serif;
+  background: #f8fafc;
+  color: #162139;
+  font-size: 14px;
+  font-synthesis: none;
+  --ink: #162139;
+  --muted: #63718a;
+  --blue: #2563eb;
+  --navy: #0f172a;
+  --line: #e5ebf3;
+  --panel: #fff;
+  --side: 238px;
+  --radius: 15px;
+}

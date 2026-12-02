@@ -1,0 +1,27 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "./tokens.css";
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+
+@import "./base.css";
+@import "./shell.css";
+@import "./controls.css";
+@import "./dashboard.css";
+@import "./workflow.css";
+@import "./responsive.css";
+@import "./print.css";
+
+@theme inline {
+  --color-lf-ink: var(--ink);
+  --color-lf-muted: var(--muted);
+  --color-lf-blue: var(--blue);
+  --color-lf-line: var(--line);
+}
+
+.route-message {
+  padding: 28px;
+  color: var(--muted);
+}
+.route-message h1,
+.route-message p {
+  margin-bottom: 14px;
+}

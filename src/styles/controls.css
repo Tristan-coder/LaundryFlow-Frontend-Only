@@ -1,0 +1,123 @@
+.page {
+  padding: 25px clamp(16px, 3vw, 32px) 40px;
+  max-width: 1560px;
+  margin: auto;
+  display: grid;
+  gap: 17px;
+  min-width: 0;
+}
+.page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 15px;
+  min-width: 0;
+}
+.page-head p:not(.eyebrow) {
+  color: var(--muted);
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.eyebrow {
+  font-size: 10px;
+  color: #245cc2;
+  letter-spacing: 0.115em;
+  font-weight: 780;
+  margin-bottom: 6px;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.date-pill {
+  color: #56647c;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 8px;
+  font-size: 12px;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.btn {
+  @apply inline-flex items-center justify-center gap-[6px] px-[12px] py-[8px] whitespace-nowrap text-lf-ink;
+
+  min-height: 35px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  font-size: 12px;
+  line-height: 1.25;
+  font-weight: 650;
+}
+.btn:hover {
+  background: #f7faff;
+  border-color: #c5d6ee;
+}
+.btn.primary {
+  background: #2563eb;
+  color: white;
+  border-color: #2563eb;
+  box-shadow: 0 2px 4px #2563eb32;
+}
+.btn.primary:hover {
+  background: #174fcb;
+}
+.btn.danger {
+  color: #a51c36;
+  border-color: #f5b8c4;
+  background: #fff5f7;
+}
+.btn.ghost {
+  background: transparent;
+  border-color: transparent;
+  color: #546686;
+}
+.btn.ghost:hover,
+.btn.selected {
+  background: #eaf2ff;
+  color: #2059c7;
+  border-color: #e4efff;
+}
+.btn span {
+  font-size: 10px;
+}
+.back-link,
+.inline-link,
+.table-link,
+.text-btn {
+  color: #2059c7;
+  font-weight: 660;
+}
+.back-link,
+.inline-link {
+  @apply inline-flex items-center gap-[5px] w-max;
+  font-size: 12px;
+}
+.back-link:hover,
+.inline-link:hover,
+.table-link:hover {
+  text-decoration: underline;
+}
+.text-btn {
+  border: 0;
+  background: none;
+  padding: 0;
+  text-align: left;
+}
+.row-link {
+  display: inline-grid;
+  place-items: center;
+  padding: 6px;
+  color: #75849d;
+  border-radius: 6px;
+}
+.row-link:hover {
+  background: #eaf2ff;
+  color: var(--blue);
+}

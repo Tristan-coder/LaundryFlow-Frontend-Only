@@ -1,0 +1,22 @@
+@media print {
+  body:has(dialog .receipt) #root {
+    display: none !important;
+  }
+  dialog:has(.receipt) {
+    position: static;
+    transform: none;
+    box-shadow: none;
+    border: 0;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+  dialog:has(.receipt)::backdrop {
+    display: none;
+  }
+  dialog:has(.receipt) .form-actions,
+  dialog:has(.receipt) .modal-head {
+    display: none;
+  }
+}
